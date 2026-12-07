@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات الإحصاء الجغرافي — محافظات مصر، الحاسبة الإحصائية، منحنى لورنز</title>
+<meta name="description" content="ثلاث أدوات إحصائية تفاعلية تعمل في المتصفح: خريطة إحصائية لمحافظات مصر، حاسبة للإحصاء الوصفي مع كشف الشواذ، ومنحنى لورنز مع معامل جيني.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314507a'/%3E%3Cpath d='M7 22l5-7 4 4 4-6 5 9' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <p class="kicker">مشروع تطبيقي · الإحصاء والتحليل الإحصائي في الجغرافيا</p>
+    <h1>أدوات الإحصاء الجغرافي</h1>
+    <p class="lede">ثلاث أدوات تعمل كلها داخل المتصفح: خريطة إحصائية لمحافظات مصر، وحاسبة للإحصاء الوصفي، ومنحنى لورنز مع معامل جيني. لا خادم ولا قاعدة بيانات، والأرقام محسوبة أمامك لحظة بلحظة.</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" role="tablist" aria-label="الأدوات">
+  <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true" data-target="panel-map">١. الخريطة الإحصائية</button>
+  <button class="tab" role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="false" data-target="panel-calc">٢. الحاسبة الإحصائية</button>
+  <button class="tab" role="tab" id="tab-lorenz" aria-controls="panel-lorenz" aria-selected="false" data-target="panel-lorenz">٣. منحنى لورنز وجيني</button>
+</nav>
+
+<main class="wrap">
+
+  <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+    <div class="panel-head">
+      <h2>خريطة إحصائية لمحافظات مصر</h2>
+      <p>تظليل المحافظات حسب المتغير المختار، ولوحة إحصاءات تحسب المتوسط والوسيط والتشتت ومعامل الاختلاف بين المحافظات. اضغط أي محافظة لعرض أرقامها كاملة.</p>
+    </div>
+    <div class="controls">
+      <label for="map-indicator">المتغير المعروض</label>
+      <select id="map-indicator">
+        <option value="pop23">عدد السكان (تقدير ٢٠٢٣)</option>
+        <option value="growth">معدل النمو السكاني ٢٠١٧–٢٠٢٣ (%)</option>
+        <option value="density">الكثافة السكانية (نسمة لكل كم²)</option>
+      </select>
+      <label for="map-select-gov">أو اختر محافظة</label>
+      <select id="map-select-gov"></select>
+    </div>
+    <div class="map-layout">
+      <figure class="map-figure">
+        <div class="map-holder" id="map-holder">
+          <svg id="map-svg" role="img" aria-label="خريطة محافظات مصر مظللة حسب المتغير المختار"></svg>
+          <div class="map-tip" id="map-tip" hidden></div>
+        </div>
+        <div class="legend" id="map-legend"></div>
+        <figcaption>
+          السكان: تعداد ٢٠١٧ وتقديرات ١ يوليو ٢٠٢٣، الجهاز المركزي للتعبئة العامة والإحصاء (CAPMAS) عبر
+          <a href="https://www.citypopulation.de/en/egypt/admin/" rel="noopener">City Population</a>.
+          الحدود: <a href="https://www.geoboundaries.org/" rel="noopener">geoBoundaries</a> (ADM1، مبني على OpenStreetMap/Wambacher).
+          المساحات محسوبة من الحدود نفسها، فقد تختلف قليلاً عن المساحات الرسمية.
+        </figcaption>
+      </figure>
+      <aside class="side">
+        <div class="card" id="map-stats"></div>
+        <div class="card" id="map-detail"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+    <div class="panel-head">
+      <h2>حاسبة الإحصاء الوصفي</h2>
+      <p>الصق أرقاماً أو عموداً من ملف CSV لتحصل على مقاييس النزعة المركزية والتشتت، ورسم صندوقي، وكشف الشواذ بقاعدتين: قاعدة z وقاعدة المدى الربيعي.</p>
+    </div>
+    <div class="calc-grid">
+      <div class="card">
+        <label for="calc-input">البيانات</label>
+        <textarea id="calc-input" rows="9" spellcheck="false" dir="ltr" placeholder="12, 15, 18, 21, 24"></textarea>
+        <div class="row">
+          <button type="button" class="btn ghost" id="calc-sample">مثال</button>
+          <button type="button" class="btn ghost" id="calc-clear">مسح</button>
+          <label class="inline" for="calc-zthr">حد قاعدة z
+            <select id="calc-zthr">
+              <option value="2">2</option>
+              <option value="2.5">2.5</option>
+              <option value="3" selected>3</option>
+              <option value="3.5">3.5</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">الأرقام مفصولة بفواصل أو أسطر أو مسافات. لو كان السطر يحتوي عنواناً ورقماً، يُؤخذ الرقم. عدد القيم: <span id="calc-count">0</span></p>
+      </div>
+      <div class="card">
+        <h3>النتائج</h3>
+        <div id="calc-results"><p class="empty">أدخل قيمتين على الأقل.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>الرسم الصندوقي <span class="en">Box plot</span></h3>
+      <div id="calc-boxplot"></div>
+    </div>
+    <div class="card">
+      <h3>كشف الشواذ بقاعدتين</h3>
+      <div id="calc-outliers"><p class="empty">لا توجد قيم بعد.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-lorenz" role="tabpanel" aria-labelledby="tab-lorenz" hidden>
+    <div class="panel-head">
+      <h2>منحنى لورنز ومعامل جيني</h2>
+      <p>رتّب الوحدات تصاعدياً حسب القيمة، ثم قارن النسبة التراكمية من الإجمالي بالنسبة التراكمية من عدد الوحدات. كلما ابتعد المنحنى عن خط المساواة ارتفع معامل جيني، أي زاد التفاوت.</p>
+    </div>
+    <div class="lorenz-grid">
+      <div class="card">
+        <h3>التوزيع (أ)</h3>
+        <label class="sr-only" for="lor-preset-a">اختيار توزيع (أ)</label>
+        <select id="lor-preset-a"></select>
+        <label class="sr-only" for="lor-input-a">بيانات التوزيع (أ)</label>
+        <textarea id="lor-input-a" rows="10" spellcheck="false" dir="ltr"></textarea>
+        <p class="hint">سطر لكل وحدة: اسم ثم قيمة، مفصولين بفاصلة أو مسافة.</p>
+      </div>
+      <div class="card">
+        <h3>التوزيع (ب) <span class="muted">للمقارنة</span></h3>
+        <label class="sr-only" for="lor-preset-b">اختيار توزيع (ب)</label>
+        <select id="lor-preset-b"></select>
+        <label class="sr-only" for="lor-input-b">بيانات التوزيع (ب)</label>
+        <textarea id="lor-input-b" rows="10" spellcheck="false" dir="ltr"></textarea>
+        <p class="hint">اتركه فارغاً لعرض منحنى واحد فقط.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="lor-chart"></div>
+      <div id="lor-summary"></div>
+      <details id="lor-table-wrap">
+        <summary>جدول النسب التراكمية</summary>
+        <div id="lor-table"></div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <h2>كيف تُحسب الأرقام هنا</h2>
+    <ul>
+      <li>المتوسط = مجموع القيم ÷ عددها. الوسيط والربيعيات بالاستيفاء الخطي (نفس طريقة <span class="en">QUARTILE.INC</span> في Excel).</li>
+      <li>الانحراف المعياري والتباين بانحراف العينة (القسمة على <span dir="ltr">n−1</span>)، ومعامل الاختلاف = الانحراف المعياري ÷ المتوسط × ١٠٠.</li>
+      <li>قاعدة z: القيمة شاذة إذا كانت |z| &gt; الحد المختار، حيث z = (القيمة − المتوسط) ÷ الانحراف المعياري.</li>
+      <li>قاعدة IQR: القيمة شاذة إذا خرجت عن السياجين <span dir="ltr">Q1 − 1.5×IQR</span> و <span dir="ltr">Q3 + 1.5×IQR</span>. طرفا الشارب في الرسم الصندوقي هما أبعد قيمة داخل السياجين.</li>
+      <li>معامل جيني بطريقة شبه المنحرف: <span dir="ltr">G = 1 − Σ (Fᵢ − Fᵢ₋₁)(Lᵢ + Lᵢ₋₁)</span>، حيث F النسبة التراكمية من الوحدات و L النسبة التراكمية من الإجمالي.</li>
+    </ul>
+    <p class="muted">مشروع تطبيقي لمقرر الإحصاء والتحليل الإحصائي في الجغرافيا — صفحة ثابتة بلا خادم، تعمل بنسخ الملفات وفتح <span class="en">index.html</span>.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="stats-core.js"></script>
+<script src="tool-map.js"></script>
+<script src="tool-calc.js"></script>
+<script src="tool-lorenz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
